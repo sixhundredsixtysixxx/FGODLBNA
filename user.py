@@ -433,6 +433,20 @@ class user:
         webhook.Free_Gacha(servantArray)
 
     def drawFP(self):
+        # Skip the draw when Friend Points are below the cost of one 10-pull (2000)
+        try:
+            with open('login.json', 'r', encoding='utf-8') as file:
+                login_data = json.load(file)
+            total_fp = login_data['cache']['replaced']['tblUserGame'][0]['friendPoint']
+        except (OSError, KeyError, IndexError, ValueError):
+            total_fp = None
+
+        if total_fp is not None and total_fp < 2000:
+            main.logger.info(
+                f"\n{'=' * 40}\n[+] Not enough Friend Points ({total_fp}), skipping Friend Point Summon\n{'=' * 40}"
+            )
+            return
+
         # SubId detection can occasionally be inaccurate and cause a failed summon; fix later when free
         gachaSubId = GetGachaSubIdFP("NA")
         main.logger.info(f"\n{'=' * 40}\n[+] Friend Point Summon ID: {gachaSubId}\n{'=' * 40}")
@@ -515,7 +529,7 @@ class user:
         self.Post(f'{fgourl.server_addr_}/externalPayment/reflect?_userId={self.user_id_}')
 
     def lq001(self):
-        # https://game.fate-go.jp/present/list?
+        # https://game.fate-go.us/present/list?
         data = self.Post(f'{fgourl.server_addr_}/present/list?_userId={self.user_id_}')
 
         with open('present.json', 'w', encoding='utf-8') as file:
@@ -524,7 +538,7 @@ class user:
         main.logger.info(f"\n{'=' * 40}\n[+] Retrieved Present Box data\n{'=' * 40}")
 
     def lq002(self):
-        # https://game.fate-go.jp/present/receive?
+        # https://game.fate-go.us/present/receive?
         with open('login.json', 'r', encoding='utf-8') as f:
             data = json.load(f)
 
@@ -561,7 +575,7 @@ class user:
         main.logger.info(f"\n{'=' * 40}\n[+] Claimed presents successfully\n{'=' * 40}")
 
     def lq003(self):
-        # https://game.fate-go.jp/shop/purchase
+        # https://game.fate-go.us/shop/purchase
         url = 'https://api.atlasacademy.io/repo/NA/master/mstShop.json'
         response = requests.get(url, timeout=15)
         response.raise_for_status()
