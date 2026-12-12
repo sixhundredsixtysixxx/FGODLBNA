@@ -433,20 +433,6 @@ class user:
         webhook.Free_Gacha(servantArray)
 
     def drawFP(self):
-        # Skip the draw when Friend Points are below the cost of one 10-pull (2000)
-        try:
-            with open('login.json', 'r', encoding='utf-8') as file:
-                login_data = json.load(file)
-            total_fp = login_data['cache']['replaced']['tblUserGame'][0]['friendPoint']
-        except (OSError, KeyError, IndexError, ValueError):
-            total_fp = None
-
-        if total_fp is not None and total_fp < 2000:
-            main.logger.info(
-                f"\n{'=' * 40}\n[+] Not enough Friend Points ({total_fp}), skipping Friend Point Summon\n{'=' * 40}"
-            )
-            return
-
         # SubId detection can occasionally be inaccurate and cause a failed summon; fix later when free
         gachaSubId = GetGachaSubIdFP("NA")
         main.logger.info(f"\n{'=' * 40}\n[+] Friend Point Summon ID: {gachaSubId}\n{'=' * 40}")
