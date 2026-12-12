@@ -62,7 +62,8 @@ def main():
                 time.sleep(1)
 
                 #if "--Free_Gacha" in sys.argv:
-                    #instance.Free_Gacha()
+                
+                instance.Free_Gacha()
 
                 instance.drawFP()
                 time.sleep(1)
