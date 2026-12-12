@@ -63,7 +63,10 @@ def main():
 
                 #if "--Free_Gacha" in sys.argv:
                 
-                instance.Free_Gacha()
+                try:
+                    instance.Free_Gacha()
+                except Exception as ex:
+                    logger.error(ex)
 
                 instance.drawFP()
                 time.sleep(1)
