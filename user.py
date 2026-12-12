@@ -449,7 +449,14 @@ class user:
             total_fp = None
             free_draw_at = 0
 
-        free_available = free_draw_at < int(time.time()) - 86400
+        # The free draw resets at server midnight (NA 00:00 PST = 08:00 UTC). It is
+        # available when the last claim was before the most recent reset.
+        reset_hour_utc = 8
+        now = int(time.time())
+        last_reset = now - (now % 86400) + reset_hour_utc * 3600
+        if last_reset > now:
+            last_reset -= 86400
+        free_available = free_draw_at < last_reset
         if total_fp is not None and total_fp < 2000 and not free_available:
             main.logger.info(
                 f"\n{'=' * 40}\n[+] Not enough Friend Points ({total_fp}) and no free draw, skipping Friend Point Summon\n{'=' * 40}"
