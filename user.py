@@ -449,9 +449,9 @@ class user:
             total_fp = None
             free_draw_at = 0
 
-        # The free draw resets at server midnight (NA 00:00 PST = 08:00 UTC). It is
+        # The free draw resets at server midnight (NA 16:00 PST = 00:00 UTC). It is
         # available when the last claim was before the most recent reset.
-        reset_hour_utc = 8
+        reset_hour_utc = 0
         now = int(time.time())
         last_reset = now - (now % 86400) + reset_hour_utc * 3600
         if last_reset > now:
