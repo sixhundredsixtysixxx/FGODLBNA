@@ -112,16 +112,16 @@ def topLogin(data: list) -> None:
     headers = {"Content-Type": "application/json"}
 
     try:
-        response = requests.post(endpoint, json=jsonData, headers=headers)
+        response = requests.post(endpoint, json=jsonData, headers=headers, timeout=15)
         response.raise_for_status()
         print("topLogin response:", response.status_code, response.text)
     except requests.exceptions.RequestException as e:
         print("Request failed:", e)
 
 
-def shop(item: str, quantity: str) -> None:
-    # def shop(item: str, quantity: int) -> None:
+def shop(item: str, quantity) -> None:
     endpoint = main.webhook_discord_url
+    qty_int = int(quantity)
 
     jsonData = {
         "content": None,
@@ -133,7 +133,7 @@ def shop(item: str, quantity: str) -> None:
                 "fields": [
                     {
                         "name": "Da Vinci's Workshop",
-                        "value": f"Used {40 * quantity} AP on x{quantity} {item}",
+                        "value": f"Used {40 * qty_int} AP on x{qty_int} {item}",
                         "inline": False,
                     }
                 ],
@@ -148,7 +148,7 @@ def shop(item: str, quantity: str) -> None:
     headers = {"Content-Type": "application/json"}
 
     try:
-        response = requests.post(endpoint, json=jsonData, headers=headers)
+        response = requests.post(endpoint, json=jsonData, headers=headers, timeout=15)
         response.raise_for_status()
         print("shop response:", response.status_code, response.text)
     except requests.exceptions.RequestException as e:
@@ -163,7 +163,8 @@ def drawFP(servants, missions) -> None:
 
     if servants:
         servants_atlas = requests.get(
-            "https://api.atlasacademy.io/export/NA/basic_svt.json"
+            "https://api.atlasacademy.io/export/NA/basic_svt.json",
+            timeout=15,
         ).json()
         svt_dict = {svt["id"]: svt for svt in servants_atlas}
 
@@ -179,17 +180,20 @@ def drawFP(servants, missions) -> None:
                 f"__{mission.message}__\n{mission.progressTo}/{mission.condition}\n"
             )
 
+    servant_value = message_servant.strip() or "None"
+    mission_value = message_mission.strip() or "No mission progress"
+
     jsonData = {
         "content": None,
         "embeds": [
             {
                 "title": f"Fate/Grand Order FP Summon Manager - {main.fate_region}",
-                "description": message_mission,
+                "description": mission_value,
                 "color": dracula_colors["green"],
                 "fields": [
                     {
                         "name": "FP Gacha results",
-                        "value": message_servant,
+                        "value": servant_value,
                         "inline": False,
                     }
                 ],
@@ -204,7 +208,7 @@ def drawFP(servants, missions) -> None:
     headers = {"Content-Type": "application/json"}
 
     try:
-        response = requests.post(endpoint, json=jsonData, headers=headers)
+        response = requests.post(endpoint, json=jsonData, headers=headers, timeout=15)
         response.raise_for_status()
         print("drawFP response:", response.status_code, response.text)
     except requests.exceptions.RequestException as e:
@@ -218,7 +222,8 @@ def LTO_Gacha(servants) -> None:
 
     if servants:
         servants_atlas = requests.get(
-            "https://api.atlasacademy.io/export/NA/basic_svt.json"
+            "https://api.atlasacademy.io/export/NA/basic_svt.json",
+            timeout=15,
         ).json()
         svt_dict = {svt["id"]: svt for svt in servants_atlas}
 
@@ -227,6 +232,8 @@ def LTO_Gacha(servants) -> None:
             if objectId in svt_dict:
                 svt = svt_dict[objectId]
                 message_servant += f"`{svt['name']}` "
+
+    servant_value = message_servant.strip() or "None"
 
     jsonData = {
         "content": None,
@@ -238,7 +245,7 @@ def LTO_Gacha(servants) -> None:
                 "fields": [
                     {
                         "name": "Limited Cards",
-                        "value": f"{message_servant}",
+                        "value": servant_value,
                         "inline": False,
                     }
                 ],
@@ -253,7 +260,7 @@ def LTO_Gacha(servants) -> None:
     headers = {"Content-Type": "application/json"}
 
     try:
-        response = requests.post(endpoint, json=jsonData, headers=headers)
+        response = requests.post(endpoint, json=jsonData, headers=headers, timeout=15)
         response.raise_for_status()
         print("LTO_Gacha response:", response.status_code, response.text)
     except requests.exceptions.RequestException as e:
@@ -261,8 +268,9 @@ def LTO_Gacha(servants) -> None:
 
 
 def Present(name, namegift, object_id_count) -> None:
-    # def Present(name: str, namegift: str, object_id_count: int) -> None:
     endpoint = main.webhook_discord_url
+    safe_name = str(name).strip() or "Present Box"
+    safe_gift = str(namegift).strip() or "Item"
 
     jsonData = {
         "content": None,
@@ -273,8 +281,8 @@ def Present(name, namegift, object_id_count) -> None:
                 "color": dracula_colors["purple"],
                 "fields": [
                     {
-                        "name": f"{name}",
-                        "value": f"{namegift} x{object_id_count}",
+                        "name": safe_name,
+                        "value": f"{safe_gift} x{object_id_count}",
                         "inline": False,
                     }
                 ],
@@ -289,7 +297,7 @@ def Present(name, namegift, object_id_count) -> None:
     headers = {"Content-Type": "application/json"}
 
     try:
-        response = requests.post(endpoint, json=jsonData, headers=headers)
+        response = requests.post(endpoint, json=jsonData, headers=headers, timeout=15)
         response.raise_for_status()
         print("Present response:", response.status_code, response.text)
     except requests.exceptions.RequestException as e:
